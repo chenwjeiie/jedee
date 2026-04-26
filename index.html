@@ -27,12 +27,13 @@
   --card-border: rgba(255, 107, 53, 0.18);
 }
 
-html {
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-  overflow-y: scroll;
-  font-size: clamp(14px, 1vw, 17px);
+html, body {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
 }
+
+html { font-size: clamp(14px, 1vw, 17px); }
 
 body {
   font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
@@ -40,22 +41,37 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  position: relative;
 }
 
 ::selection { background: var(--orange); color: var(--bg); }
 
-/* ========= Slide ========= */
+/* ========= Slide (PPT mode) ========= */
 .slide {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100vw;
-  min-height: 100vh;
-  scroll-snap-align: start;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: clamp(2rem, 5vw, 5rem);
-  position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(40px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+  z-index: 1;
+}
+.slide.prev {
+  opacity: 0;
+  transform: translateX(-40px);
 }
 
 .slide-inner {
@@ -64,7 +80,11 @@ body {
   margin: 0 auto;
   z-index: 2;
   position: relative;
-  animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.slide.active .slide-inner {
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 
 @keyframes fadeUp {
@@ -636,31 +656,89 @@ h2.section-title .accent { color: var(--orange); }
   font-weight: 500;
 }
 
-/* ========= Scroll hint ========= */
-.scroll-hint {
+/* ========= Deck navigation ========= */
+.deck-nav {
   position: fixed;
-  bottom: 2rem;
+  bottom: clamp(1rem, 2vw, 1.5rem);
+  right: clamp(1rem, 2vw, 1.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 100;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+}
+.deck-nav button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  background: rgba(14, 13, 11, 0.85);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.deck-nav button:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+  background: rgba(255, 107, 53, 0.08);
+}
+.deck-nav button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.deck-nav .counter {
+  padding: 0 0.8rem;
+  height: 40px;
+  border: 1px solid var(--line);
+  background: rgba(14, 13, 11, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  color: var(--ink-mute);
+  min-width: 80px;
+  justify-content: center;
+}
+.deck-nav .counter .now { color: var(--orange); font-weight: 700; }
+
+/* Progress bar at top */
+.deck-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--orange);
+  z-index: 100;
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hint on first load */
+.first-hint {
+  position: fixed;
+  bottom: clamp(1rem, 2vw, 1.5rem);
   left: 50%;
   transform: translateX(-50%);
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
   letter-spacing: 0.25em;
   color: var(--ink-faint);
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: rgba(14, 13, 11, 0.7);
+  z-index: 99;
+  padding: 0.6rem 1rem;
+  background: rgba(14, 13, 11, 0.75);
   backdrop-filter: blur(8px);
   border: 1px solid var(--line);
+  pointer-events: none;
+  animation: hintFade 4s ease forwards;
 }
-.scroll-hint .arrow {
-  animation: bounce 2s ease-in-out infinite;
-}
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(4px); }
+@keyframes hintFade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* ========= Highlight box ========= */
@@ -706,7 +784,13 @@ h2.section-title .accent { color: var(--orange); }
 </head>
 <body>
 
-<div class="scroll-hint"><span>SCROLL / 滚动翻页</span><span class="arrow">↓</span></div>
+<div class="deck-progress" id="progress"></div>
+<div class="first-hint">← → 方向键翻页 · 点击右下按钮</div>
+<div class="deck-nav">
+  <button id="prev" aria-label="上一页">←</button>
+  <div class="counter"><span class="now" id="counter-now">01</span>&nbsp;/&nbsp;<span id="counter-total">20</span></div>
+  <button id="next" aria-label="下一页">→</button>
+</div>
 
 <!-- ========================= 01 COVER ========================= -->
 <section class="slide cover">
@@ -1356,33 +1440,100 @@ h2.section-title .accent { color: var(--orange); }
 <script>
   if (window.lucide) { lucide.createIcons(); }
 
-  // Hide scroll hint after first scroll
-  let hinted = false;
-  window.addEventListener('scroll', () => {
-    if (!hinted && window.scrollY > 100) {
-      document.querySelector('.scroll-hint').style.display = 'none';
-      hinted = true;
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const counterNow = document.getElementById('counter-now');
+  const counterTotal = document.getElementById('counter-total');
+  const progress = document.getElementById('progress');
+
+  counterTotal.textContent = String(total).padStart(2, '0');
+
+  let current = 0;
+  let busy = false;
+
+  function go(i) {
+    if (i < 0 || i >= total || i === current || busy) return;
+    busy = true;
+    const old = current;
+    current = i;
+    slides.forEach((s, idx) => {
+      s.classList.remove('active', 'prev');
+      if (idx === current) s.classList.add('active');
+      else if (idx < current) s.classList.add('prev');
+    });
+    counterNow.textContent = String(current + 1).padStart(2, '0');
+    progress.style.width = ((current + 1) / total * 100) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    history.replaceState(null, '', '#' + (current + 1));
+    setTimeout(() => { busy = false; }, 450);
+  }
+
+  function next() { go(current + 1); }
+  function prev() { go(current - 1); }
+
+  // Init from URL hash
+  const initial = parseInt(location.hash.replace('#', ''), 10);
+  go(Number.isFinite(initial) && initial > 0 && initial <= total ? initial - 1 : 0);
+
+  // Buttons
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      prev();
+    } else if (e.key === 'Home') {
+      go(0);
+    } else if (e.key === 'End') {
+      go(total - 1);
     }
   });
 
-  // Keyboard navigation
-  document.addEventListener('keydown', (e) => {
-    const slides = document.querySelectorAll('.slide');
-    const current = Array.from(slides).findIndex(s => {
-      const r = s.getBoundingClientRect();
-      return r.top <= window.innerHeight / 2 && r.bottom >= window.innerHeight / 2;
-    });
-    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
-      e.preventDefault();
-      if (current < slides.length - 1) slides[current + 1].scrollIntoView({ behavior: 'smooth' });
-    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-      e.preventDefault();
-      if (current > 0) slides[current - 1].scrollIntoView({ behavior: 'smooth' });
-    } else if (e.key === 'Home') {
-      slides[0].scrollIntoView({ behavior: 'smooth' });
-    } else if (e.key === 'End') {
-      slides[slides.length - 1].scrollIntoView({ behavior: 'smooth' });
+  // Mouse wheel (debounced)
+  let wheelLock = false;
+  document.addEventListener('wheel', (e) => {
+    if (wheelLock) return;
+    if (Math.abs(e.deltaY) < 20) return;
+    wheelLock = true;
+    if (e.deltaY > 0) next(); else prev();
+    setTimeout(() => { wheelLock = false; }, 700);
+  }, { passive: true });
+
+  // Touch swipe
+  let touchStartY = 0, touchStartX = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dy) < 50 && Math.abs(dx) < 50) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) next(); else prev();
+    } else {
+      if (dy < 0) next(); else prev();
     }
+  }, { passive: true });
+
+  // Click anywhere on slide (but not on links/buttons) → next
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.deck-nav, a, button')) return;
+    next();
+  });
+
+  // Hash change (back/forward)
+  window.addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    if (Number.isFinite(n) && n > 0 && n <= total) go(n - 1);
   });
 </script>
 
