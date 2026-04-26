@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 AI 真正塞进生意里 · 杰哥的企业 AI 落地服务</title>
+<meta name="description" content="一份给企业主的 AI 落地服务说明书 — 杰哥 · 深圳">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0E0D0B;
+  --bg-soft: #1A1714;
+  --ink: #F5F1E8;
+  --ink-mute: rgba(245, 241, 232, 0.55);
+  --ink-faint: rgba(245, 241, 232, 0.25);
+  --orange: #FF6B35;
+  --gold: #FFB627;
+  --rust: #C2410C;
+  --line: rgba(245, 241, 232, 0.12);
+  --line-strong: rgba(245, 241, 232, 0.28);
+  --card: rgba(255, 107, 53, 0.04);
+  --card-border: rgba(255, 107, 53, 0.18);
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overflow-y: scroll;
+  font-size: clamp(14px, 1vw, 17px);
+}
+
+body {
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--orange); color: var(--bg); }
+
+/* ========= Slide ========= */
+.slide {
+  width: 100vw;
+  min-height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 5rem);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.slide-inner {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  z-index: 2;
+  position: relative;
+  animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========= Background grid ========= */
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  background-position: -1px -1px;
+  z-index: 0;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(255, 107, 53, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(255, 182, 39, 0.04) 0%, transparent 50%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ========= Page chrome ========= */
+.page-num {
+  position: absolute;
+  top: clamp(1.2rem, 2.5vw, 2rem);
+  right: clamp(1.5rem, 3vw, 3rem);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  z-index: 5;
+}
+.page-num span { color: var(--orange); }
+
+.page-tag {
+  position: absolute;
+  top: clamp(1.2rem, 2.5vw, 2rem);
+  left: clamp(1.5rem, 3vw, 3rem);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  z-index: 5;
+}
+
+.page-foot {
+  position: absolute;
+  bottom: clamp(1.2rem, 2.5vw, 2rem);
+  left: clamp(1.5rem, 3vw, 3rem);
+  right: clamp(1.5rem, 3vw, 3rem);
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  z-index: 5;
+}
+
+/* ========= Typography ========= */
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: var(--orange);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--orange);
+}
+
+h1.title {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+h1.title .accent { color: var(--orange); }
+h1.title .gold { color: var(--gold); }
+
+h2.section-title {
+  font-size: clamp(2rem, 4.5vw, 3.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 2rem;
+}
+h2.section-title .accent { color: var(--orange); }
+
+.lead {
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  line-height: 1.6;
+  color: var(--ink-mute);
+  font-weight: 300;
+  max-width: 800px;
+}
+
+.kicker {
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  color: var(--ink-mute);
+  margin-top: 1.5rem;
+  line-height: 1.7;
+  max-width: 760px;
+}
+
+/* ========= Cover (slide 01) ========= */
+.cover {
+  text-align: left;
+}
+.cover .stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--orange);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: var(--orange);
+  margin-bottom: 2.5rem;
+}
+.cover .stamp .dot {
+  width: 8px;
+  height: 8px;
+  background: var(--orange);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.cover h1 {
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  margin-bottom: 2rem;
+}
+.cover h1 .accent { color: var(--orange); }
+.cover .sub {
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  color: var(--ink-mute);
+  max-width: 600px;
+  margin-bottom: 3rem;
+  line-height: 1.6;
+}
+.cover .meta {
+  display: flex;
+  gap: 3rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 1.5rem;
+  max-width: 600px;
+}
+.cover .meta strong { color: var(--ink); font-weight: 500; }
+
+.cover-decor {
+  position: absolute;
+  right: clamp(2rem, 8vw, 8rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(200px, 30vw, 400px);
+  height: clamp(200px, 30vw, 400px);
+  border: 2px solid var(--orange);
+  border-radius: 50%;
+  opacity: 0.15;
+  z-index: 1;
+}
+.cover-decor::before, .cover-decor::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1px solid var(--orange);
+  border-radius: 50%;
+}
+.cover-decor::after { inset: 30%; border-color: var(--gold); }
+
+/* ========= Stat / big number ========= */
+.big-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(7rem, 18vw, 16rem);
+  font-weight: 700;
+  line-height: 0.85;
+  color: var(--orange);
+  letter-spacing: -0.04em;
+}
+.big-num .unit {
+  font-size: 0.4em;
+  color: var(--ink);
+  margin-left: 0.2em;
+  vertical-align: super;
+}
+
+/* ========= List of "no" ========= */
+.no-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin: 2.5rem 0;
+}
+.no-list .item {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  font-weight: 500;
+}
+.no-list .item .x {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.2em;
+  color: var(--rust);
+  font-weight: 700;
+  width: 2em;
+  flex-shrink: 0;
+}
+.no-list .item .text { color: var(--ink); }
+.no-list .item .why {
+  margin-left: auto;
+  font-size: 0.7em;
+  color: var(--ink-mute);
+  font-weight: 400;
+}
+
+/* ========= Cards grid ========= */
+.cards {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+.cards.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cards.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cards.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+@media (max-width: 900px) {
+  .cards.cols-3, .cards.cols-4 { grid-template-columns: 1fr; }
+  .cards.cols-2 { grid-template-columns: 1fr; }
+}
+
+.card {
+  padding: 2rem;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  position: relative;
+  transition: all 0.3s ease;
+}
+.card:hover {
+  border-color: var(--orange);
+  background: rgba(255, 107, 53, 0.08);
+  transform: translateY(-2px);
+}
+.card .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--orange);
+  letter-spacing: 0.2em;
+  margin-bottom: 1rem;
+}
+.card h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  letter-spacing: -0.01em;
+}
+.card p {
+  color: var(--ink-mute);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ========= Stat row ========= */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  margin: 3rem 0;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  padding: 2.5rem 0;
+}
+@media (max-width: 900px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.stat .v {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 700;
+  color: var(--orange);
+  line-height: 1;
+}
+.stat .l {
+  font-size: 0.85rem;
+  color: var(--ink-mute);
+  letter-spacing: 0.05em;
+}
+
+/* ========= Process flow ========= */
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 3rem 0;
+  flex-wrap: wrap;
+}
+.flow-step {
+  flex: 1;
+  min-width: 180px;
+  padding: 1.5rem;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.flow-step + .flow-step { border-left: none; }
+.flow-step .n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--orange);
+  letter-spacing: 0.2em;
+}
+.flow-step .t {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.flow-step .d {
+  font-size: 0.85rem;
+  color: var(--ink-mute);
+  line-height: 1.5;
+}
+.flow-step::after {
+  content: '→';
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg);
+  color: var(--orange);
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  z-index: 2;
+}
+.flow-step:last-child::after { display: none; }
+
+/* ========= Q&A 3-question ========= */
+.q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 3rem 0;
+}
+.q-list .q {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 2rem;
+  align-items: start;
+  padding: 2rem;
+  border-left: 3px solid var(--orange);
+  background: var(--card);
+}
+.q-list .q .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--orange);
+  line-height: 1;
+}
+.q-list .q .body h4 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.q-list .q .body p {
+  color: var(--ink-mute);
+  line-height: 1.6;
+}
+
+/* ========= Pricing table ========= */
+.pricing {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 3rem 0;
+  border: 1px solid var(--line-strong);
+}
+@media (max-width: 900px) { .pricing { grid-template-columns: 1fr; } }
+.tier {
+  padding: 2.5rem 2rem;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+}
+.tier:last-child { border-right: none; }
+.tier.featured {
+  background: rgba(255, 107, 53, 0.05);
+}
+.tier.featured::before {
+  content: '推荐';
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--orange);
+  border: 1px solid var(--orange);
+  padding: 0.3rem 0.6rem;
+}
+.tier .name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--orange);
+  letter-spacing: 0.2em;
+}
+.tier .label {
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+.tier .price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 0.5rem 0;
+}
+.tier .duration {
+  font-size: 0.85rem;
+  color: var(--ink-mute);
+  margin-bottom: 1rem;
+}
+.tier ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.tier ul li {
+  font-size: 0.9rem;
+  color: var(--ink-mute);
+  padding-left: 1.2rem;
+  position: relative;
+  line-height: 1.5;
+}
+.tier ul li::before {
+  content: '+';
+  position: absolute;
+  left: 0;
+  color: var(--orange);
+  font-weight: 700;
+}
+
+/* ========= Case showcase ========= */
+.case-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+@media (max-width: 900px) { .case-hero { grid-template-columns: 1fr; } }
+.case-hero .v {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 700;
+  color: var(--orange);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.case-hero .v .small {
+  font-size: 0.4em;
+  color: var(--ink);
+  display: block;
+  margin-top: 0.5rem;
+  letter-spacing: 0;
+}
+
+/* ========= Closing slide ========= */
+.closing {
+  text-align: center;
+}
+.closing h1 {
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 2rem;
+}
+.closing h1 .accent { color: var(--orange); }
+.closing .sub {
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  color: var(--ink-mute);
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ========= Contact slide ========= */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+@media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+.contact-card {
+  padding: 2rem;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.contact-card .ico {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--orange);
+}
+.contact-card .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--ink-mute);
+  letter-spacing: 0.2em;
+  margin-bottom: 0.3rem;
+}
+.contact-card .value {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+/* ========= Scroll hint ========= */
+.scroll-hint {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  color: var(--ink-faint);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(14, 13, 11, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+}
+.scroll-hint .arrow {
+  animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* ========= Highlight box ========= */
+.highlight-box {
+  border: 1px solid var(--orange);
+  padding: 2rem;
+  margin-top: 2rem;
+  background: rgba(255, 107, 53, 0.05);
+  position: relative;
+}
+.highlight-box .eq {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.highlight-box .eq .o { color: var(--orange); }
+.highlight-box .eq .g { color: var(--gold); }
+
+/* ========= Two-col text ========= */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  margin-top: 2rem;
+}
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; gap: 2rem; } }
+.two-col h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--orange);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+}
+.two-col p {
+  color: var(--ink-mute);
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+</style>
+</head>
+<body>
+
+<div class="scroll-hint"><span>SCROLL / 滚动翻页</span><span class="arrow">↓</span></div>
+
+<!-- ========================= 01 COVER ========================= -->
+<section class="slide cover">
+  <div class="page-tag">DECK · 2026</div>
+  <div class="page-num"><span>01</span> / 20</div>
+  <div class="cover-decor"></div>
+  <div class="slide-inner">
+    <div class="stamp"><span class="dot"></span>JEDEE · SHENZHEN · AI</div>
+    <h1>把 AI<br>真正<span class="accent">塞进</span><br>生意里。</h1>
+    <p class="sub">一份给企业主的 AI 落地服务说明书。<br>不卖课、不培训、不画饼 — 只把流程拆透，把工具跑通。</p>
+    <div class="meta">
+      <div>JEDEE · <strong>杰哥</strong></div>
+      <div>SHENZHEN · <strong>深圳</strong></div>
+      <div>2026.04</div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>jedee.deck</span>
+    <span>SCROLL ↓</span>
+  </div>
+</section>
+
+<!-- ========================= 02 我是谁 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 01 · WHO</div>
+  <div class="page-num"><span>02</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">我是谁</div>
+    <h2 class="section-title">不写代码的人，<br>把<span class="accent">十几个 AI 系统</span>跑了起来。</h2>
+    <p class="lead">深圳，杰哥。<br>不是 AI 公司创始人，不是工程师，不是 KOL。<br>是一个用 Claude Code 把自己生活和工作全自动化的普通人。</p>
+    <div class="cards cols-3">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>从 0 写代码</h3>
+        <p>主力工具是 Claude Code，靠语音转文字 + AI 编程，独立把十几个自动化系统跑起来。</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>全栈实践者</h3>
+        <p>公众号矩阵 / 资讯聚合 / 微信日报 / 自我监控 / 家庭场景 — 都是自己要用，自己搭出来的。</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>我自己就是 case</h3>
+        <p>不靠汇报 PPT 证明 AI 有用，靠每天还在跑的系统证明。所有方法都在我自己身上跑过一遍。</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>WHO</span>
+    <span>02 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 03 我不做什么 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 01 · BOUNDARY</div>
+  <div class="page-num"><span>03</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">先把边界划清</div>
+    <h2 class="section-title">我<span class="accent">不做</span>这些事。</h2>
+    <p class="lead">这年头说自己做 AI 的人太多了。先把"不做什么"说清楚，剩下能做的就好谈。</p>
+    <div class="no-list">
+      <div class="item">
+        <span class="x">✕</span>
+        <span class="text">不卖 AI 课程</span>
+        <span class="why">课只能教概念，解决不了你公司的具体流程</span>
+      </div>
+      <div class="item">
+        <span class="x">✕</span>
+        <span class="text">不做企业内训</span>
+        <span class="why">两天的培训，回到工位还是手工 — 钱白花</span>
+      </div>
+      <div class="item">
+        <span class="x">✕</span>
+        <span class="text">不接代运营外包</span>
+        <span class="why">那是流量生意，不是 AI 生意</span>
+      </div>
+      <div class="item">
+        <span class="x">✕</span>
+        <span class="text">不卖大模型 API 套壳</span>
+        <span class="why">套壳只是工具，工具不是生意的解药</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>BOUNDARY</span>
+    <span>03 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 04 90% ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 02 · PROBLEM</div>
+  <div class="page-num"><span>04</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">先讲个不舒服的事实</div>
+    <div class="case-hero">
+      <div class="v">90<span class="small">%</span></div>
+      <div>
+        <h2 class="section-title" style="margin-bottom: 1.5rem;">的企业 AI 项目<br>都在<span class="accent">浪费钱</span>。</h2>
+        <p class="lead">不是 AI 不行，是 AI 没装到对的地方。<br>买了 API 没接业务流程，上了 RAG 没人维护知识库，训了团队回工位还是手工 — 这是大多数公司的现状。</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>PROBLEM · 01</span>
+    <span>04 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 05 三种死法 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 02 · PROBLEM</div>
+  <div class="page-num"><span>05</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">三种典型死法</div>
+    <h2 class="section-title">企业 AI 项目<br>是怎么<span class="accent">死掉</span>的？</h2>
+    <div class="cards cols-3">
+      <div class="card">
+        <div class="num">死法 01</div>
+        <h3>工具堆砌</h3>
+        <p>先有锤子找钉子。买了一堆 SaaS、模型、Agent 平台，结果没人知道哪个流程该用哪个，全堆在那儿吃灰。</p>
+      </div>
+      <div class="card">
+        <div class="num">死法 02</div>
+        <h3>PPT 项目</h3>
+        <p>立项写得漂亮，汇报演示惊艳，验收一过就死。没接进真实业务流，没人每天用，三个月后没人想起来。</p>
+      </div>
+      <div class="card">
+        <div class="num">死法 03</div>
+        <h3>伪自动化</h3>
+        <p>看起来 AI 在跑，实际每一步都要人审核确认。AI 只是个写文案的实习生，不是真正的同事。</p>
+      </div>
+    </div>
+    <p class="kicker">这三种死法，本质都是同一个问题 — 工具买在前面，流程没拆在后面。</p>
+  </div>
+  <div class="page-foot">
+    <span>PROBLEM · 02</span>
+    <span>05 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 06 浪费的本质 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 02 · PROBLEM</div>
+  <div class="page-num"><span>06</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">真正的浪费在哪里</div>
+    <h2 class="section-title">错的不是 AI，<br>是<span class="accent">流程</span>。</h2>
+    <p class="lead">AI 落地不是一个工具问题，是一个流程问题。<br>你以为你在买 AI，其实你在买"我没想清楚自己的流程"这件事的解药 — 但这不是 AI 能解的。</p>
+    <div class="highlight-box">
+      <div class="eq">
+        <span style="color:var(--ink-mute)">AI 落地价值</span> &nbsp;=&nbsp;
+        <span class="o">流程拆解</span> &nbsp;×&nbsp;
+        <span class="g">工具选型</span> &nbsp;×&nbsp;
+        <span class="o">习惯改造</span>
+      </div>
+    </div>
+    <p class="kicker">90% 的企业只做了"工具选型"那一项 — 所以只用到 AI 价值的 10%。剩下 90% 的钱，烧在了"没拆流程"这件事上。</p>
+  </div>
+  <div class="page-foot">
+    <span>PROBLEM · 03</span>
+    <span>06 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 07 三问 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 03 · METHOD</div>
+  <div class="page-num"><span>07</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">我的方法论 · 工具一</div>
+    <h2 class="section-title">AI 投资<span class="accent">三问</span>筛选框架</h2>
+    <p class="lead">不是所有流程都该上 AI。先用这三个问题筛一遍，三个都"是"的，再投入资源做。</p>
+    <div class="q-list">
+      <div class="q">
+        <div class="num">01</div>
+        <div class="body">
+          <h4>这个流程每天发生几次？</h4>
+          <p>低频流程别上 AI — 维护成本比人工还贵。每天发生 10 次以上，才有规模化收益的基础。</p>
+        </div>
+      </div>
+      <div class="q">
+        <div class="num">02</div>
+        <div class="body">
+          <h4>错了能不能容忍？</h4>
+          <p>能容忍小错的环节，AI 就能上；不能容忍任何错的环节（合同、付款、医疗），AI 只能做辅助。</p>
+        </div>
+      </div>
+      <div class="q">
+        <div class="num">03</div>
+        <div class="body">
+          <h4>现在的人愿不愿意把它交出来？</h4>
+          <p>这是最容易被忽略的一问。流程的所有人不愿意交，AI 装上去也会被绕过 — 这是组织问题，不是技术问题。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>METHOD · 01</span>
+    <span>07 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 08 顺序 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 03 · METHOD</div>
+  <div class="page-num"><span>08</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">我的方法论 · 工具二</div>
+    <h2 class="section-title">流程优先 · <span class="accent">工具其次</span> · 人在最后</h2>
+    <p class="lead">这是大多数公司搞错的顺序。他们的顺序是 — 先买工具，再让人用，最后才想起来流程没拆。结果：钱花了，工具吃灰，人骂街。</p>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="n">STEP 01</div>
+        <div class="t">流程拆解</div>
+        <div class="d">把现有的"做事方式"画出来，找出每一步的输入输出、决策点、瓶颈。</div>
+      </div>
+      <div class="flow-step">
+        <div class="n">STEP 02</div>
+        <div class="t">工具选型</div>
+        <div class="d">针对每个瓶颈，挑最合适的 AI 工具 — 可能不是最贵的，而是最稳的。</div>
+      </div>
+      <div class="flow-step">
+        <div class="n">STEP 03</div>
+        <div class="t">习惯改造</div>
+        <div class="d">让团队真的把它用起来。这一步最难，没有这一步前面都白做。</div>
+      </div>
+    </div>
+    <p class="kicker">顺序错了 — 钱白花。顺序对了 — 一个流程的改造，可能省下整个团队 30% 的时间。</p>
+  </div>
+  <div class="page-foot">
+    <span>METHOD · 02</span>
+    <span>08 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 09 我是样本 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 03 · METHOD</div>
+  <div class="page-num"><span>09</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">我自己就是样本</div>
+    <h2 class="section-title">所有方法<br>都<span class="accent">先在我身上</span>跑过。</h2>
+    <p class="lead">我不靠 PPT 讲我的方法论 — 我用的方法论，全在我自己每天跑的系统里。</p>
+    <div class="stat-row">
+      <div class="stat">
+        <div class="v">10</div>
+        <div class="l">个公众号矩阵自动生产</div>
+      </div>
+      <div class="stat">
+        <div class="v">24</div>
+        <div class="l">个 AI 大 V 推文每天抓取分析</div>
+      </div>
+      <div class="stat">
+        <div class="v">3</div>
+        <div class="l">个不同场景的微信日报系统</div>
+      </div>
+      <div class="stat">
+        <div class="v">∞</div>
+        <div class="l">个跑在后台的 cron 自动化任务</div>
+      </div>
+    </div>
+    <p class="kicker">这些不是 demo，是我每天 24 小时在用的东西。下面几页讲其中几个。</p>
+  </div>
+  <div class="page-foot">
+    <span>METHOD · 03</span>
+    <span>09 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 10 公众号矩阵 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 04 · CASE 01</div>
+  <div class="page-num"><span>10</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">实战案例 01 · 公众号矩阵</div>
+    <h2 class="section-title">10 个号 · <span class="accent">从选题到草稿箱</span><br>全自动跑通</h2>
+    <p class="lead">人设、风格、SEO、标题党规则全部内化进 skill，每天一键产出 — 不是 AI 写作工具，是一条产线。</p>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="n">原料</div>
+        <div class="t">Obsidian Vault</div>
+        <div class="d">24 博主推文 + Claude 合成 wiki 沉淀</div>
+      </div>
+      <div class="flow-step">
+        <div class="n">选题</div>
+        <div class="t">AI 选题</div>
+        <div class="d">从 vault 提取当日候选 + 标题备选 + 论点</div>
+      </div>
+      <div class="flow-step">
+        <div class="n">写稿</div>
+        <div class="t">AI 写稿</div>
+        <div class="d">2500-3500 字长文 + wikilink 引用</div>
+      </div>
+      <div class="flow-step">
+        <div class="n">配图</div>
+        <div class="t">AI 配图</div>
+        <div class="d">封面 + 正文插图，统一视觉语言</div>
+      </div>
+      <div class="flow-step">
+        <div class="n">交付</div>
+        <div class="t">推草稿箱</div>
+        <div class="d">微信兼容 HTML + 自动归档</div>
+      </div>
+    </div>
+    <p class="kicker">关键不是"AI 能写文章"，关键是 — 这条产线把"我每天要做的事"完整外包给了 AI。</p>
+  </div>
+  <div class="page-foot">
+    <span>CASE · 01</span>
+    <span>10 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 11 Jedee 资讯站 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 04 · CASE 02</div>
+  <div class="page-num"><span>11</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">实战案例 02 · 资讯聚合</div>
+    <h2 class="section-title">Jedee 资讯站 ·<br>把 24 个博主<span class="accent">压缩成 30 分钟</span></h2>
+    <p class="lead">不是简单的爬虫聚合，是事件级去重 — 同一个事件被 5 个博主说过，自动合并成 1 条带 5 个引用源的 wiki 节点。</p>
+    <div class="two-col">
+      <div>
+        <h4>// 输入</h4>
+        <p>24 个 AI 大 V 的推文流，每天几百条。原始消息高度重复，但每个博主都有独特视角。</p>
+      </div>
+      <div>
+        <h4>// 输出</h4>
+        <p>事件级去重后的 wiki 节点 — 每个事件一个条目，带跨博主引用和不同观点对比。</p>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat">
+        <div class="v">24</div>
+        <div class="l">个 AI 博主源</div>
+      </div>
+      <div class="stat">
+        <div class="v">~40%</div>
+        <div class="l">事件识别 + 去重率</div>
+      </div>
+      <div class="stat">
+        <div class="v">8 → 0.5</div>
+        <div class="l">小时 / 每日通勤式刷推</div>
+      </div>
+      <div class="stat">
+        <div class="v">100%</div>
+        <div class="l">本地化部署</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>CASE · 02</span>
+    <span>11 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 12 微信日报 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 04 · CASE 03</div>
+  <div class="page-num"><span>12</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">实战案例 03 · 内部知识流</div>
+    <h2 class="section-title">微信群聊日报 ·<br><span class="accent">每晚 00:05</span> 自动产出</h2>
+    <p class="lead">公司或社群每天的微信群聊都是金矿，但没人翻得动。我做了一套：每晚自动解密本地数据库 → 抓群聊 + 知识库 + 课程 → AI 提炼重点 → 发飞书 + 微信。</p>
+    <div class="cards cols-2">
+      <div class="card">
+        <div class="num">技术栈</div>
+        <h3>本地化 · 隐私安全</h3>
+        <p>chatlog HTTP API + per-DB 解密，全程本地运行，群聊数据不上云。Claude 只读必要片段。</p>
+      </div>
+      <div class="card">
+        <div class="num">企业版本</div>
+        <h3>可适配你的场景</h3>
+        <p>同样架构可改造为：客户群每日重点 / 销售线索提取 / 产品反馈聚合 / 内部知识沉淀。</p>
+      </div>
+    </div>
+    <p class="kicker">这套系统稳定跑了几个月，每晚 00:05 雷打不动。— 这才是"自动化"该有的样子。</p>
+  </div>
+  <div class="page-foot">
+    <span>CASE · 03</span>
+    <span>12 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 13 自我监控 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 04 · CASE 04</div>
+  <div class="page-num"><span>13</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">实战案例 04 · 自我监控</div>
+    <h2 class="section-title">不靠日记本，<br>靠机器<span class="accent">看见自己</span>。</h2>
+    <p class="lead">每天三次，AI 自动复盘我的微信对话 + Claude Code 工作记录，提炼出"今天我把时间花在哪了 / 哪些是真产出 / 哪些是伪忙碌"。</p>
+    <div class="two-col">
+      <div>
+        <h4>// 这不是"产品"</h4>
+        <p>这是我对"AI 应该长什么样"的一个验证 — AI 不应该是你打开的工具，而应该是你不在场也在帮你思考的东西。</p>
+      </div>
+      <div>
+        <h4>// 给企业的启发</h4>
+        <p>同样的范式可以做：团队产出复盘 / 客户健康度监测 / 项目偏离预警 — 都是"机器先看见，人再决策"的模式。</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>CASE · 04</span>
+    <span>13 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 14 家庭场景 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 04 · CASE 05</div>
+  <div class="page-num"><span>14</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">实战案例 05 · 生活场景</div>
+    <h2 class="section-title">AI 不只在办公室，<br>也在<span class="accent">家里</span>。</h2>
+    <p class="lead">家庭成长卡片 — 一个我做给自己孩子用的微信小程序。Taro + 腾讯云 ASR，把亲子互动游戏化，AI 在背后做内容生成和反馈。</p>
+    <div class="cards cols-3">
+      <div class="card">
+        <div class="num">为什么放进来</div>
+        <h3>边界在你心里</h3>
+        <p>很多老板觉得 AI 只能用在"严肃工作"上 — 错。AI 能装进的地方比你想的多得多。</p>
+      </div>
+      <div class="card">
+        <div class="num">技术上</div>
+        <h3>同一套打法</h3>
+        <p>和企业项目一样的方法论：先拆"亲子陪伴的真实流程"，再选 AI 工具，最后改造使用习惯。</p>
+      </div>
+      <div class="card">
+        <div class="num">能给企业什么</div>
+        <h3>跨界的迁移力</h3>
+        <p>当你的 AI 顾问不只在企业场景里转过 — 他能给你的方案才不会陷在一种思路里。</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>CASE · 05</span>
+    <span>14 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 15 服务一 诊断 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 05 · SERVICE</div>
+  <div class="page-num"><span>15</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">服务一 · 诊断（轻）</div>
+    <h2 class="section-title">先<span class="accent">看清</span>，<br>再决定要不要做。</h2>
+    <p class="lead">最适合"想做但不知道从哪开始"的公司。一周时间，把你的现有流程过一遍，告诉你 — 哪里能上 AI，哪里不能上，先做哪个 ROI 最高。</p>
+    <div class="cards cols-3">
+      <div class="card">
+        <div class="num">输入</div>
+        <h3>你给我什么</h3>
+        <p>现有核心流程 / 团队结构 / 已经买过哪些工具 / 最大的痛点。</p>
+      </div>
+      <div class="card">
+        <div class="num">动作</div>
+        <h3>我做什么</h3>
+        <p>1-2 次深度访谈 + 流程梳理 + 三问筛选 + ROI 估算 + 优先级排序。</p>
+      </div>
+      <div class="card">
+        <div class="num">输出</div>
+        <h3>你拿到什么</h3>
+        <p>一份流程地图 + 一个落地路线图 + 三个最值得先做的 AI 切入点。</p>
+      </div>
+    </div>
+    <p class="kicker">很多公司做完诊断就够了 — 自己有团队能落地，只是缺一个外部视角。这个服务就是给你这个视角。</p>
+  </div>
+  <div class="page-foot">
+    <span>SERVICE · 01</span>
+    <span>15 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 16 服务二 陪跑 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 05 · SERVICE</div>
+  <div class="page-num"><span>16</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">服务二 · 陪跑（核心）</div>
+    <h2 class="section-title">和你的人<span class="accent">一起搭</span>，<br>一起把它<span class="accent">跑通</span>。</h2>
+    <p class="lead">这是我最推荐的合作方式。选 1-2 个最有把握的流程做透，4-8 周时间，我和你的人一起搭 — 不是我做完交给你，是你的人在过程中真的学会怎么用 AI 改造自己的工作。</p>
+    <div class="two-col">
+      <div>
+        <h4>// 为什么不是"我做完交给你"</h4>
+        <p>因为那种交付，三个月后就死了 — 没人懂怎么改、怎么维护、怎么扩展。AI 落地最贵的不是搭起来，是"持续跑下去"。</p>
+      </div>
+      <div>
+        <h4>// 陪跑的产出</h4>
+        <p>① 1-2 条可独立运行的自动化流水线<br>② 你的人能独立维护和扩展它<br>③ 一份可复用到下一个流程的方法论</p>
+      </div>
+    </div>
+    <p class="kicker">每周一次复盘 + 远程协同 + 必要时上门 — 节奏由你掌控。</p>
+  </div>
+  <div class="page-foot">
+    <span>SERVICE · 02</span>
+    <span>16 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 17 服务三 交付 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 05 · SERVICE</div>
+  <div class="page-num"><span>17</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">服务三 · 交付（一次性）</div>
+    <h2 class="section-title">需求明确，<br>我<span class="accent">闭环交付</span>。</h2>
+    <p class="lead">适合"我已经知道要做什么了，就是没人能搭"的场景。你给场景 + 数据 + 验收标准，我做完交付，可独立运行。</p>
+    <div class="cards cols-2">
+      <div class="card">
+        <div class="num">适合的场景</div>
+        <h3>边界清晰的工程任务</h3>
+        <p>· 客户群聊重点提取系统<br>· 产品文档自动维护流水线<br>· 内部知识库智能问答<br>· 销售线索分级 / 内容自动生成等</p>
+      </div>
+      <div class="card">
+        <div class="num">交付标准</div>
+        <h3>不是 demo · 是产线</h3>
+        <p>所有交付物：能独立部署 / 能独立运维 / 有完整文档 / 有故障兜底。三个月内出问题，我免费修。</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>SERVICE · 03</span>
+    <span>17 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 18 报价 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 06 · PRICING</div>
+  <div class="page-num"><span>18</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">三种合作模式</div>
+    <h2 class="section-title">报价与<span class="accent">合作模式</span></h2>
+    <div class="pricing">
+      <div class="tier">
+        <div class="name">DIAGNOSE</div>
+        <div class="label">诊断</div>
+        <div class="price">¥3-5 万</div>
+        <div class="duration">1 周</div>
+        <ul>
+          <li>1-2 次深度访谈</li>
+          <li>流程地图绘制</li>
+          <li>三问筛选 + ROI 估算</li>
+          <li>落地优先级建议</li>
+        </ul>
+      </div>
+      <div class="tier featured">
+        <div class="name">PILOT</div>
+        <div class="label">陪跑</div>
+        <div class="price">¥8-25 万</div>
+        <div class="duration">4 - 8 周</div>
+        <ul>
+          <li>1-2 条流水线搭建</li>
+          <li>团队能力内化</li>
+          <li>每周复盘 + 调整</li>
+          <li>3 个月稳定期保修</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="name">DELIVER</div>
+        <div class="label">交付</div>
+        <div class="price">按项目报价</div>
+        <div class="duration">视范围而定</div>
+        <ul>
+          <li>需求明确的工程任务</li>
+          <li>可独立部署运维</li>
+          <li>完整文档 + 故障兜底</li>
+          <li>3 个月免费保修</li>
+        </ul>
+      </div>
+    </div>
+    <p class="kicker">第一次合作建议从"诊断"或小规模"陪跑"开始 — 双方先看节奏匹不匹配，再决定要不要做大的。</p>
+  </div>
+  <div class="page-foot">
+    <span>PRICING</span>
+    <span>18 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 19 联系方式 ========================= -->
+<section class="slide">
+  <div class="page-tag">MODULE 06 · CONTACT</div>
+  <div class="page-num"><span>19</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow">怎么找到我</div>
+    <h2 class="section-title">想<span class="accent">聊聊</span>，<br>就直接找我。</h2>
+    <p class="lead">我不养销售团队，所有沟通都是我本人。第一次聊不收费 — 30 分钟，把你的场景说清楚，我直接告诉你"这个能不能做、值不值得做"。</p>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="ico"><i data-lucide="message-circle"></i></div>
+        <div>
+          <div class="label">WECHAT · 微信</div>
+          <div class="value">chenwjwj</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="ico"><i data-lucide="rss"></i></div>
+        <div>
+          <div class="label">WECHAT MP · 公众号</div>
+          <div class="value">Jedee 杰哥（搜索关注）</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="ico"><i data-lucide="newspaper"></i></div>
+        <div>
+          <div class="label">JEDEE 资讯站</div>
+          <div class="value">每日 AI 行业自动聚合（私下分享）</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="ico"><i data-lucide="map-pin"></i></div>
+        <div>
+          <div class="label">LOCATION · 坐标</div>
+          <div class="value">深圳 · 可远程 · 可上门</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>CONTACT</span>
+    <span>19 / 20</span>
+  </div>
+</section>
+
+<!-- ========================= 20 结尾 ========================= -->
+<section class="slide closing">
+  <div class="page-tag">END</div>
+  <div class="page-num"><span>20</span> / 20</div>
+  <div class="slide-inner">
+    <div class="eyebrow" style="justify-content:center;">最后一句话</div>
+    <h1>流程是<span class="accent">底</span>，<br>AI 是<span class="accent">楼</span>。</h1>
+    <p class="sub">不要在没有地基的地方盖楼。<br>先把流程拆透，工具选型这件事，会自然变得简单。</p>
+    <div style="margin-top:4rem; font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:var(--ink-faint); letter-spacing:0.25em;">
+      JEDEE · 2026 · SHENZHEN<br>
+      <span style="color:var(--orange)">— END —</span>
+    </div>
+  </div>
+  <div class="page-foot">
+    <span>jedee.deck</span>
+    <span>END</span>
+  </div>
+</section>
+
+<script>
+  if (window.lucide) { lucide.createIcons(); }
+
+  // Hide scroll hint after first scroll
+  let hinted = false;
+  window.addEventListener('scroll', () => {
+    if (!hinted && window.scrollY > 100) {
+      document.querySelector('.scroll-hint').style.display = 'none';
+      hinted = true;
+    }
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    const slides = document.querySelectorAll('.slide');
+    const current = Array.from(slides).findIndex(s => {
+      const r = s.getBoundingClientRect();
+      return r.top <= window.innerHeight / 2 && r.bottom >= window.innerHeight / 2;
+    });
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      if (current < slides.length - 1) slides[current + 1].scrollIntoView({ behavior: 'smooth' });
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      if (current > 0) slides[current - 1].scrollIntoView({ behavior: 'smooth' });
+    } else if (e.key === 'Home') {
+      slides[0].scrollIntoView({ behavior: 'smooth' });
+    } else if (e.key === 'End') {
+      slides[slides.length - 1].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+</script>
+
+</body>
+</html>
